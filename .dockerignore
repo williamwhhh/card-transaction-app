@@ -1,0 +1,14 @@
+**/bin/
+**/obj/
+.git/
+.gitignore
+.vs/
+.idea/
+.vscode/
+.nuget/
+.dotnet-home/
+TestResults/
+build.log
+cardapi.db
+cardapi.db-shm
+cardapi.db-wal
