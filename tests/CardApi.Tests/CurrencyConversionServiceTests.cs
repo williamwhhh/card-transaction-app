@@ -30,8 +30,8 @@ public sealed class CurrencyConversionServiceTests
             new DateOnly(2025, 1, 15),
             CancellationToken.None);
 
-        Assert.Equal(17274.73m, result.ConvertedAmount.Amount);
-        Assert.Equal(172.747253m, result.ExchangeRateUsed);
+        result.ConvertedAmount.Amount.Should().Be(17274.73m);
+        result.ExchangeRateUsed.Should().Be(172.747253m);
     }
 
     [Fact]
@@ -41,12 +41,13 @@ public sealed class CurrencyConversionServiceTests
         var service = new CurrencyConversionService(provider);
         var amount = new Money(50m, "THB");
 
-        await Assert.ThrowsAsync<CurrencyConversionException>(() =>
-            service.ConvertUsingHistoricalRateAsync(
-                amount,
-                "JPY",
-                new DateOnly(2025, 2, 1),
-                CancellationToken.None));
+        var action = async () => await service.ConvertUsingHistoricalRateAsync(
+            amount,
+            "JPY",
+            new DateOnly(2025, 2, 1),
+            CancellationToken.None);
+
+        await action.Should().ThrowAsync<CurrencyConversionException>();
     }
 
     [Fact]
@@ -60,7 +61,7 @@ public sealed class CurrencyConversionServiceTests
             "AUD",
             CancellationToken.None);
 
-        Assert.Equal(318.00m, result.ConvertedAmount.Amount);
-        Assert.Equal(1.59m, result.ExchangeRateUsed);
+        result.ConvertedAmount.Amount.Should().Be(318.00m);
+        result.ExchangeRateUsed.Should().Be(1.59m);
     }
 }

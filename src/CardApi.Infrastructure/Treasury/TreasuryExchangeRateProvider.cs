@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using CardApi.Application.Abstractions;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Options;
@@ -98,8 +99,10 @@ public sealed class TreasuryExchangeRateProvider(
 
     private sealed class TreasuryRateItem
     {
+        [JsonPropertyName("record_date")]
         public string? RecordDate { get; init; }
 
+        [JsonPropertyName("exchange_rate")]
         public string? ExchangeRate { get; init; }
     }
 }

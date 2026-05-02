@@ -17,9 +17,9 @@ public sealed class ApiIntegrationTests(CustomWebApplicationFactory factory) : I
             CurrencyCode = "USD"
         });
 
-        createCardResponse.EnsureSuccessStatusCode();
+        createCardResponse.IsSuccessStatusCode.Should().BeTrue();
         var card = await createCardResponse.Content.ReadFromJsonAsync<CardResponse>();
-        Assert.NotNull(card);
+        card.Should().NotBeNull();
 
         var createTransactionResponse = await _client.PostAsJsonAsync(
             $"/api/cards/{card!.Id}/transactions",
@@ -30,16 +30,16 @@ public sealed class ApiIntegrationTests(CustomWebApplicationFactory factory) : I
                 Amount = 120m
             });
 
-        createTransactionResponse.EnsureSuccessStatusCode();
+        createTransactionResponse.IsSuccessStatusCode.Should().BeTrue();
         var transaction = await createTransactionResponse.Content.ReadFromJsonAsync<TransactionCreatedResponse>();
-        Assert.NotNull(transaction);
+        transaction.Should().NotBeNull();
 
         var converted = await _client.GetFromJsonAsync<TransactionResponse>(
             $"/api/transactions/{transaction!.Id}?currency=JPY");
 
-        Assert.NotNull(converted);
-        Assert.Equal(17940.00m, converted!.ConvertedAmount);
-        Assert.Equal(149.50m, converted.ExchangeRateUsed);
+        converted.Should().NotBeNull();
+        converted!.ConvertedAmount.Should().Be(17940.00m);
+        converted.ExchangeRateUsed.Should().Be(149.50m);
     }
 
     [Fact]
@@ -52,7 +52,7 @@ public sealed class ApiIntegrationTests(CustomWebApplicationFactory factory) : I
         });
 
         var card = await createCardResponse.Content.ReadFromJsonAsync<CardResponse>();
-        Assert.NotNull(card);
+        card.Should().NotBeNull();
 
         await _client.PostAsJsonAsync(
             $"/api/cards/{card!.Id}/transactions",
@@ -66,9 +66,9 @@ public sealed class ApiIntegrationTests(CustomWebApplicationFactory factory) : I
         var balance = await _client.GetFromJsonAsync<AvailableBalanceResponse>(
             $"/api/cards/{card.Id}/available-balance?currency=AUD");
 
-        Assert.NotNull(balance);
-        Assert.Equal(726.80m, balance!.AvailableBalance);
-        Assert.Equal(1.58m, balance.ExchangeRateUsed);
+        balance.Should().NotBeNull();
+        balance!.AvailableBalance.Should().Be(726.80m);
+        balance.ExchangeRateUsed.Should().Be(1.58m);
     }
 
     [Fact]
@@ -81,7 +81,7 @@ public sealed class ApiIntegrationTests(CustomWebApplicationFactory factory) : I
         });
 
         var card = await createCardResponse.Content.ReadFromJsonAsync<CardResponse>();
-        Assert.NotNull(card);
+        card.Should().NotBeNull();
 
         var createTransactionResponse = await _client.PostAsJsonAsync(
             $"/api/cards/{card!.Id}/transactions",
@@ -93,10 +93,10 @@ public sealed class ApiIntegrationTests(CustomWebApplicationFactory factory) : I
             });
 
         var transaction = await createTransactionResponse.Content.ReadFromJsonAsync<TransactionCreatedResponse>();
-        Assert.NotNull(transaction);
+        transaction.Should().NotBeNull();
 
         var response = await _client.GetAsync($"/api/transactions/{transaction!.Id}?currency=CHF");
 
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        response.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
     }
 }
